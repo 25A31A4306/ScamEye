@@ -1,4 +1,5 @@
 import { APP_META, CATEGORY_LABELS, RISK_THRESHOLDS } from '../utils/constants.js';
+import { normalizeRomanTeluguText } from './romanTeluguNormalizer.js';
 import {
   BENIGN_CONTEXT_PATTERNS,
   BRAND_KEYWORDS_IN_DOMAIN,
@@ -34,6 +35,7 @@ export function normalizeMessage(rawInput) {
       urls: [],
       zeroWidthRemoved: 0,
       hasApkMention: false,
+      appliedNormalizations: [],
     };
   }
 
@@ -56,18 +58,9 @@ export function normalizeMessage(rawInput) {
 
   const lowercase = cleaned.toLowerCase();
 
-  // Light de-obfuscation for common Latin-script scam evasions (e.g., 0tp, k.y.c, up1, b@nk)
-  const deobfuscated = lowercase
-    .replace(/\b0tp\b/g, 'otp')
-    .replace(/\bk\.y\.c\b/g, 'kyc')
-    .replace(/\bo\.t\.p\b/g, 'otp')
-    .replace(/\bu\.p\.i\b/g, 'upi')
-    .replace(/\bup1\b/g, 'upi')
-    .replace(/\bp1n\b/g, 'pin')
-    .replace(/\bb@nk\b/g, 'bank')
-    .replace(/\bl0ttery\b/g, 'lottery')
-    .replace(/\bp@ssword\b/g, 'password')
-    .replace(/\bc\/v\/v\b/g, 'cvv');
+  // WordFix: conservative Roman Telugu spelling, informal SMS & obfuscation normalization
+  const { normalized: deobfuscated, appliedChanges: appliedNormalizations } =
+    normalizeRomanTeluguText(lowercase);
 
   return {
     original: trimmed,
@@ -77,6 +70,7 @@ export function normalizeMessage(rawInput) {
     urls,
     zeroWidthRemoved,
     hasApkMention: APK_REGEX.test(cleaned),
+    appliedNormalizations,
   };
 }
 
@@ -774,6 +768,7 @@ export function analyzeMessage(input) {
     recommendationsTelugu,
     urlFindings: extracted.urlFindings,
     benignSignals: extracted.benignSignals,
+    appliedNormalizations: normalized.appliedNormalizations || [],
     confidenceNote:
       'Explainable hybrid rule-based baseline. Thresholds (0–29, 30–59, 60–100) are initial prototype values, not clinically or statistically validated boundaries. This is not a trained AI model.',
     modelInfo: {

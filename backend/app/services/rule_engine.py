@@ -371,6 +371,7 @@ def run_rule_engine(raw_message: str) -> dict:
             "hasActionableRequest": False,
             "hasSuspiciousUrl": False,
             "zeroWidthRemoved": 0,
+            "appliedNormalizations": [],
         }
 
     indicators: list[dict] = []
@@ -531,4 +532,5 @@ def run_rule_engine(raw_message: str) -> dict:
         "hasActionableRequest": has_actionable,
         "hasSuspiciousUrl": has_suspicious_url,
         "zeroWidthRemoved": norm.zero_width_removed,
+        "appliedNormalizations": norm.applied_normalizations,
     }

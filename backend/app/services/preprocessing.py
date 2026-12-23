@@ -5,7 +5,9 @@ from __future__ import annotations
 import hashlib
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
+from app.services.roman_telugu import normalize_roman_telugu_text
 
 ZERO_WIDTH_RE = re.compile(r"[\u200B-\u200D\u2060\uFEFF]")
 URL_RE = re.compile(
@@ -29,6 +31,7 @@ class NormalizedMessage:
     urls: list[str]
     zero_width_removed: int
     has_apk_mention: bool
+    applied_normalizations: list[dict[str, str]] = field(default_factory=list)
 
 
 def normalize_message(raw_input: str) -> NormalizedMessage:
@@ -62,18 +65,7 @@ def normalize_message(raw_input: str) -> NormalizedMessage:
             urls.append(clean_url)
 
     lowercase = cleaned.lower()
-    deobfuscated = (
-        re.sub(r"\b0tp\b", "otp", lowercase)
-    )
-    deobfuscated = re.sub(r"\bk\.y\.c\b", "kyc", deobfuscated)
-    deobfuscated = re.sub(r"\bo\.t\.p\b", "otp", deobfuscated)
-    deobfuscated = re.sub(r"\bu\.p\.i\b", "upi", deobfuscated)
-    deobfuscated = re.sub(r"\bup1\b", "upi", deobfuscated)
-    deobfuscated = re.sub(r"\bp1n\b", "pin", deobfuscated)
-    deobfuscated = re.sub(r"\bb@nk\b", "bank", deobfuscated)
-    deobfuscated = re.sub(r"\bl0ttery\b", "lottery", deobfuscated)
-    deobfuscated = re.sub(r"\bp@ssword\b", "password", deobfuscated)
-    deobfuscated = re.sub(r"\bc/v/v\b", "cvv", deobfuscated)
+    deobfuscated, applied_normalizations = normalize_roman_telugu_text(lowercase)
 
     return NormalizedMessage(
         original=original,
@@ -83,6 +75,7 @@ def normalize_message(raw_input: str) -> NormalizedMessage:
         urls=urls,
         zero_width_removed=zero_width_removed,
         has_apk_mention=bool(APK_RE.search(cleaned)),
+        applied_normalizations=applied_normalizations,
     )
 
 

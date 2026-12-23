@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -10,6 +10,8 @@ import {
   ShieldAlert,
   ShieldCheck,
   ShieldQuestion,
+  ThumbsDown,
+  ThumbsUp,
 } from 'lucide-react';
 import RiskGauge from '../components/RiskGauge.jsx';
 import ClassificationBadge from '../components/ClassificationBadge.jsx';
@@ -18,9 +20,42 @@ import { CATEGORY_LABELS } from '../utils/constants.js';
 import { formatDateTime, getClassificationTheme } from '../utils/formatters.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 
+const FEEDBACK_KEY = 'scameye_feedback_v1';
+
 export default function ResultsPage({ entry, onNavigate, onRetry, isRetrying = false }) {
   const { t, lang, isTe } = useLanguage();
   const r = t.results;
+  const [feedback, setFeedback] = useState(null);
+
+  useEffect(() => {
+    if (!entry?.id) {
+      setFeedback(null);
+      return;
+    }
+    try {
+      const store = JSON.parse(window.localStorage.getItem(FEEDBACK_KEY) || '{}');
+      setFeedback(store[entry.id]?.vote || null);
+    } catch {
+      setFeedback(null);
+    }
+  }, [entry?.id]);
+
+  const handleFeedback = (vote) => {
+    if (!entry?.id) return;
+    setFeedback(vote);
+    try {
+      const store = JSON.parse(window.localStorage.getItem(FEEDBACK_KEY) || '{}');
+      store[entry.id] = {
+        vote,
+        classification: entry.result?.classification,
+        language: entry.result?.language,
+        at: new Date().toISOString(),
+      };
+      window.localStorage.setItem(FEEDBACK_KEY, JSON.stringify(store));
+    } catch {
+      // Ignore storage errors gracefully
+    }
+  };
 
   if (!entry || !entry.result) {
     return (
@@ -241,6 +276,24 @@ export default function ResultsPage({ entry, onNavigate, onRetry, isRetrying = f
             </div>
           )}
 
+          {result.appliedNormalizations?.length > 0 && (
+            <div className="space-y-2 pt-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-espresso-600">
+                {isTe ? 'WordFix: సరిచేసిన పదాలు (అసలు సందేశం మారదు)' : 'WordFix: Spelling Variants Normalized (Original Preserved)'}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {result.appliedNormalizations.map((ch) => (
+                  <span
+                    key={`${ch.from}-${ch.to}`}
+                    className="rounded-lg border border-sand-300 bg-ivory-100 px-2.5 py-1 font-mono text-xs text-espresso-800"
+                  >
+                    <span className="line-through opacity-70">{ch.from}</span> → <strong>{ch.to}</strong>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {result.urlFindings?.length > 0 && (
             <div className="space-y-2 pt-2">
               <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-espresso-600">
@@ -357,6 +410,48 @@ export default function ResultsPage({ entry, onNavigate, onRetry, isRetrying = f
             {r.noIndicators}
           </div>
         )}
+      </section>
+
+      {/* LearnLoop — Privacy-Safe Local User Feedback */}
+      <section className="nude-card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className={`text-sm font-bold text-espresso-950 ${isTe ? 'font-telugu' : ''}`}>
+            {isTe ? 'ఈ ఫలితం మీకు సహాయపడిందా? (LearnLoop)' : 'Was this result helpful? (LearnLoop)'}
+          </p>
+          <p className={`text-xs text-espresso-600 ${isTe ? 'font-telugu' : ''}`}>
+            {isTe
+              ? 'మీ అభిప్రాయం ఈ పరికరంలో మాత్రమే సేవ్ అవుతుంది — ఏ మోడల్‌కూ స్వయంగా శిక్షణ ఇవ్వదు.'
+              : 'Saved privately on this device only — never auto-retrains any production model.'}
+          </p>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => handleFeedback('helpful')}
+            aria-pressed={feedback === 'helpful'}
+            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition-all ${
+              feedback === 'helpful'
+                ? 'border-safe-solid bg-safe-bg text-safe-text'
+                : 'border-sand-300 bg-white text-espresso-800 hover:bg-ivory-100'
+            }`}
+          >
+            <ThumbsUp className="h-4 w-4" aria-hidden="true" />
+            {isTe ? 'సహాయపడింది' : 'Helpful'}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleFeedback('wrong')}
+            aria-pressed={feedback === 'wrong'}
+            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition-all ${
+              feedback === 'wrong'
+                ? 'border-danger-solid bg-danger-bg text-danger-text'
+                : 'border-sand-300 bg-white text-espresso-800 hover:bg-ivory-100'
+            }`}
+          >
+            <ThumbsDown className="h-4 w-4" aria-hidden="true" />
+            {isTe ? 'తప్పు ఫలితం' : 'Wrong Result'}
+          </button>
+        </div>
       </section>
     </div>
   );

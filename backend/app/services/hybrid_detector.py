@@ -227,6 +227,7 @@ def analyze_message_hybrid(raw_message: str, model_service: MurilModelService) -
         "categories": rule_res["categories"],
         "primaryCategory": rule_res["primaryCategory"],
         "urlFindings": rule_res["urlFindings"],
+        "appliedNormalizations": rule_res.get("appliedNormalizations", norm.applied_normalizations),
         "explanation": exp_en,
         "explanationTelugu": exp_te,
         "recommendation": rec_en,

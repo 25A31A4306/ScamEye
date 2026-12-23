@@ -251,3 +251,46 @@ def test_corrupted_checkpoint_falls_back_safely(tmp_path):
     assert pred["available"] is False
     assert pred["scamProbability"] is None
     assert pred["reason"] is not None
+
+
+def test_wordfix_roman_telugu_normalization_and_url_protection():
+    from app.services.roman_telugu import normalize_roman_telugu_text
+
+    normalized, changes = normalize_roman_telugu_text(
+        "mi 0tp vntne pmpndi lkapothe acct blk avtundi https://sbi-kyc.xyz/pathhh"
+    )
+    assert "mee" in normalized
+    assert "otp" in normalized
+    assert "ventane" in normalized
+    assert "pampandi" in normalized
+    assert "account" in normalized
+    assert "block" in normalized
+    assert "avuthundi" in normalized
+    assert "https://sbi-kyc.xyz/pathhh" in normalized  # URL preserved verbatim
+    assert len(changes) >= 6
+
+
+def test_analyze_unseen_informal_and_a_to_h_categories():
+    # A-D: Scam across Telugu, informal Roman Telugu, code-mixed, English
+    scams = [
+        "అభినందనలు! మీరు ₹25 లక్షల లాటరీ గెలుచుకున్నారు. ₹2500 ప్రాసెసింగ్ ఫీజు చెల్లించండి.",
+        "mi 0tp vntne pmpndi lkapothe ur sbi acct blk avtundi",
+        "Your KYC pending lo undi. Immediate గా updt cheyndi: https://hdfc-verify.click",
+        "Urgent! Your bank acct suspended. Click http://sbi-updte.xyz and snd c/v/v",
+    ]
+    for msg in scams:
+        res = client.post("/analyze", json={"message": msg})
+        assert res.status_code == 200
+        assert res.json()["classification"] in {"SCAM", "SUSPICIOUS"}, msg
+
+    # E-H: Legitimate across Telugu, Roman Telugu, code-mixed, English
+    safe = [
+        "నమస్కారం రాము! రేపు ఉదయం కాలేజీలో కలుద్దాం.",
+        "anna nenu intiki vachanu, repu kaluddam",
+        "Nenu ee roju evening bank ki velli passbook print cheyinchukunna.",
+        "482910 is ur otp. never shr otp with anyone",
+    ]
+    for msg in safe:
+        res = client.post("/analyze", json={"message": msg})
+        assert res.status_code == 200
+        assert res.json()["classification"] == "SAFE", f"False positive: {msg} -> {res.json()}"

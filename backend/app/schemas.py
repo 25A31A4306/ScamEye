@@ -90,6 +90,7 @@ class AnalyzeResponse(BaseModel):
     categories: list[str]
     primaryCategory: str | None = None
     urlFindings: list[UrlFindingSchema] = Field(default_factory=list)
+    appliedNormalizations: list[dict[str, str]] = Field(default_factory=list)
     explanation: str
     explanationTelugu: str
     recommendation: str
