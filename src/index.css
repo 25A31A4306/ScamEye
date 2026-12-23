@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: 'Inter', 'Noto Sans Telugu', system-ui, -apple-system, sans-serif;
+    background-color: #faf6f1;
+    background-image:
+      radial-gradient(ellipse 75% 45% at 10% -10%, rgba(212, 181, 150, 0.28), transparent 65%),
+      radial-gradient(ellipse 65% 40% at 95% 100%, rgba(227, 213, 195, 0.35), transparent 65%);
+    background-attachment: fixed;
+    color: #1f1b18;
+    overflow-x: hidden;
+  }
+
+  /* High-contrast accessible keyboard focus indicator across all controls */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 3px solid #1f1b18;
+    outline-offset: 2px;
+  }
+
+  /* Ensure Telugu script renders clearly with generous vertical breathing room */
+  .font-telugu,
+  :lang(te) {
+    font-family: 'Noto Sans Telugu', 'Inter', system-ui, sans-serif;
+    line-height: 1.75;
+  }
+}
+
+@layer components {
+  .nude-card {
+    @apply rounded-2xl border border-sand-200 bg-white shadow-soft-card;
+  }
+
+  .nude-card-soft {
+    @apply rounded-2xl border border-sand-200 bg-ivory-100/80;
+  }
+
+  .nude-card-hover {
+    @apply nude-card transition-all duration-200 hover:border-sand-400 hover:shadow-soft-hover;
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-[46px] items-center justify-center gap-2.5 rounded-xl bg-espresso-900 px-6 py-3 text-sm font-semibold text-ivory-50 shadow-espresso-btn transition-all duration-200 hover:bg-espresso-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-sand-300 bg-white px-4 py-2.5 text-sm font-semibold text-espresso-900 transition-all duration-200 hover:border-espresso-700 hover:bg-ivory-100 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-danger-border bg-danger-bg px-4 py-2.5 text-sm font-semibold text-danger-text transition-all duration-200 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .nude-input {
+    @apply w-full rounded-xl border border-sand-300 bg-ivory-50/70 px-4 py-3 text-base text-espresso-900 placeholder-espresso-500 outline-none transition-all focus:border-espresso-800 focus:bg-white focus:ring-2 focus:ring-sand-300/60;
+  }
+}
+
+/* Clean warm scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f4ede4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c7b49e;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #856041;
+}
