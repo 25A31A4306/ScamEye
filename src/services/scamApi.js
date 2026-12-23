@@ -1,14 +1,11 @@
 import { analyzeMessage as analyzeLocalRule } from '../engine/scamDetector.js';
 
-const DEFAULT_TIMEOUT_MS = Number(import.meta.env.VITE_API_TIMEOUT_MS) || 8000;
+const DEFAULT_TIMEOUT_MS = Number(import.meta.env.VITE_API_TIMEOUT_MS) || 30000;
+const HEALTH_TIMEOUT_MS = 15000;
 
 /**
- * Resolves the configured FastAPI backend base URL.
- *
- * Production safety:
- * - Never falls back to localhost in a production build so Firebase Hosting
- *   never breaks waiting on a user's unreachable localhost:8000.
- * - Set VITE_API_BASE_URL (HTTPS Cloud Run URL) to enable the live backend.
+ * Resolves the configured FastAPI backend base URL from Vite env config.
+ * Set VITE_API_BASE_URL to your deployed HTTPS backend URL (e.g. Render).
  */
 export function getApiBaseUrl() {
   const configured = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
@@ -41,7 +38,7 @@ export async function checkBackendHealth() {
   }
 
   try {
-    const res = await fetchWithTimeout(`${baseUrl}/health`, { method: 'GET' }, 4500);
+    const res = await fetchWithTimeout(`${baseUrl}/health`, { method: 'GET' }, HEALTH_TIMEOUT_MS);
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }
