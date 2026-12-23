@@ -72,5 +72,17 @@ async def safe_exception_handler(request: Request, exc: Exception):
     )
 
 
+@app.get("/", tags=["Health"])
+async def root():
+    return {
+        "service": settings.app_name,
+        "version": settings.app_version,
+        "status": "ok",
+        "health": "/health",
+        "docs": "/docs",
+        "analyze": "/analyze",
+    }
+
+
 app.include_router(health.router)
 app.include_router(analyze.router)

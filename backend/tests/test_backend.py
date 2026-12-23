@@ -155,6 +155,15 @@ def test_hybrid_uncertain_ml_band():
 
 # === FastAPI Endpoint & Contract Tests ===
 
+def test_root_endpoint():
+    res = client.get("/")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["service"] == "ScamEYE API"
+    assert body["health"] == "/health"
+    assert body["docs"] == "/docs"
+
+
 def test_health_endpoint():
     res = client.get("/health")
     assert res.status_code == 200

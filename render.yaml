@@ -1,0 +1,33 @@
+# Render Blueprint for ScamEYE FastAPI Backend
+# Connects directly to https://github.com/25A31A4306/ScamEye (branch: main)
+services:
+  - type: web
+    name: scam-eye-backend
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: APP_ENV
+        value: production
+      - key: APP_VERSION
+        value: 2.0.0
+      - key: LOG_LEVEL
+        value: INFO
+      - key: MAX_MESSAGE_LENGTH
+        value: "4000"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "60"
+      - key: REQUEST_TIMEOUT_SECONDS
+        value: "15"
+      # Set your exact deployed frontend domain (no trailing slash), comma-separated if multiple:
+      # Example: https://scam-eye.vercel.app
+      - key: ALLOWED_ORIGINS
+        sync: false
